@@ -233,8 +233,10 @@ export async function verifyOidcJwt(
   jwtToken: string,
   issuerUrl: string,
   expectedAud: string,
+  expectedTokenUse: "access" | "id" = "access",
   fetcher: typeof fetch = fetch,
 ): Promise<Record<string, unknown> | null> {
+  if (!issuerUrl || !expectedAud) return null;
   const segments = jwtToken.split(".");
   if (segments.length !== 3) return null;
   const [headerSeg, payloadSeg, sigSeg] = segments as [string, string, string];
@@ -278,6 +280,9 @@ export async function verifyOidcJwt(
   if (payload["iss"] !== issuerUrl) return null;
   if (payload["aud"] !== expectedAud) return null;
   if (typeof payload["exp"] !== "number" || payload["exp"] <= nowSec) return null;
+  if (typeof payload["sub"] !== "string" || !payload["sub"]) return null;
+  if (expectedTokenUse === "access" && payload["token_use"] !== "access") return null;
+  if (expectedTokenUse === "id" && payload["token_use"] === "access") return null;
   return payload;
 }
 
@@ -342,6 +347,7 @@ async function resolveActiveSession(
     tokenData.access_token,
     cfg.issuerUrl,
     cfg.clientId,
+    "access",
     fetcher,
   );
   if (!verified || typeof verified["sub"] !== "string") {
@@ -540,6 +546,7 @@ export async function handleEcosystemAuthRequest(
       tokens.access_token,
       cfg.issuerUrl,
       cfg.clientId,
+      "access",
       fetcher,
     );
     if (!accessClaims || typeof accessClaims["sub"] !== "string") {
@@ -550,7 +557,13 @@ export async function handleEcosystemAuthRequest(
     }
 
     if (tokens.id_token) {
-      const idClaims = await verifyOidcJwt(tokens.id_token, cfg.issuerUrl, cfg.clientId, fetcher);
+      const idClaims = await verifyOidcJwt(
+        tokens.id_token,
+        cfg.issuerUrl,
+        cfg.clientId,
+        "id",
+        fetcher,
+      );
       if (
         !idClaims ||
         (idClaims["nonce"] && !timingSafeEqual(String(idClaims["nonce"]), tx.nonce))

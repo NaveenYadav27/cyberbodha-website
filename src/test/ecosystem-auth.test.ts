@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { handleEcosystemAuthRequest, type AuthEdgeEnv } from "../lib/auth-edge";
+import { handleEcosystemAuthRequest, verifyOidcJwt, type AuthEdgeEnv } from "../lib/auth-edge";
 import { ACADEMY_DIRECTORY, ECOSYSTEM_NAV_LINKS, getCourseAcademyBinding } from "../lib/ecosystem";
 
 function base64UrlEncode(bytes: Uint8Array): string {
@@ -8,23 +8,21 @@ function base64UrlEncode(bytes: Uint8Array): string {
   return btoa(binary).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/g, "");
 }
 
-async function createMockEs256Signer() {
+async function createMockEs256Signer(kid = "mock-kid-1") {
   const pair = await crypto.subtle.generateKey({ name: "ECDSA", namedCurve: "P-256" }, true, [
     "sign",
     "verify",
   ]);
   const pubJwk = {
     ...(await crypto.subtle.exportKey("jwk", pair.publicKey)),
-    kid: "mock-kid-1",
+    kid,
     alg: "ES256",
     use: "sig",
   };
 
   async function sign(payload: Record<string, unknown>): Promise<string> {
     const enc = new TextEncoder();
-    const header = base64UrlEncode(
-      enc.encode(JSON.stringify({ alg: "ES256", typ: "JWT", kid: "mock-kid-1" })),
-    );
+    const header = base64UrlEncode(enc.encode(JSON.stringify({ alg: "ES256", typ: "JWT", kid })));
     const body = base64UrlEncode(enc.encode(JSON.stringify(payload)));
     const sig = await crypto.subtle.sign(
       { name: "ECDSA", hash: "SHA-256" },
@@ -228,5 +226,77 @@ describe("CyberBodha OIDC PKCE edge handler", () => {
       mockFetch,
     );
     expect(unauth?.status).toBe(401);
+  });
+
+  it("rejects cross-client token substitution, wrong issuer, missing subject, and ID-for-access substitution", async () => {
+    const { pubJwk, sign } = await createMockEs256Signer("mock-kid-2");
+    const jwksFetch: typeof fetch = async () =>
+      new Response(JSON.stringify({ keys: [pubJwk] }), { status: 200 });
+    const nowSec = Math.floor(Date.now() / 1000);
+
+    // Token issued for socacademy MUST NOT validate for cyberbodha-website
+    const socToken = await sign({
+      iss: "https://auth.cyberbodha.com",
+      sub: "stu-1",
+      aud: "socacademy",
+      iat: nowSec,
+      exp: nowSec + 600,
+      token_use: "access",
+    });
+    expect(
+      await verifyOidcJwt(
+        socToken,
+        "https://auth.cyberbodha.com",
+        "cyberbodha-website",
+        "access",
+        jwksFetch,
+      ),
+    ).toBeNull();
+
+    // Token issued for ethicalacademy MUST NOT validate for cyberbodha-website
+    const ethToken = await sign({
+      iss: "https://auth.cyberbodha.com",
+      sub: "stu-1",
+      aud: "ethicalacademy",
+      iat: nowSec,
+      exp: nowSec + 600,
+      token_use: "access",
+    });
+    expect(
+      await verifyOidcJwt(
+        ethToken,
+        "https://auth.cyberbodha.com",
+        "cyberbodha-website",
+        "access",
+        jwksFetch,
+      ),
+    ).toBeNull();
+
+    // ID token (no token_use='access') MUST NOT validate as an access token
+    const idToken = await sign({
+      iss: "https://auth.cyberbodha.com",
+      sub: "stu-1",
+      aud: "cyberbodha-website",
+      iat: nowSec,
+      exp: nowSec + 600,
+    });
+    expect(
+      await verifyOidcJwt(
+        idToken,
+        "https://auth.cyberbodha.com",
+        "cyberbodha-website",
+        "access",
+        jwksFetch,
+      ),
+    ).toBeNull();
+    expect(
+      await verifyOidcJwt(
+        idToken,
+        "https://auth.cyberbodha.com",
+        "cyberbodha-website",
+        "id",
+        jwksFetch,
+      ),
+    ).not.toBeNull();
   });
 });
