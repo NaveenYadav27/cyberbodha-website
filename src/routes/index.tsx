@@ -27,6 +27,7 @@ import {
 import labImage from "@/assets/cyberbodha-learning-lab.jpg";
 import { AcademyHeader } from "@/components/cyberbodha/AcademyHeader";
 import { AcademyFooter } from "@/components/cyberbodha/AcademyFooter";
+import { AcademyDirectorySection } from "@/components/cyberbodha/AcademyDirectorySection";
 import { CourseCard } from "@/components/cyberbodha/CourseCard";
 import { CourseEnquiryModal } from "@/components/cyberbodha/CourseEnquiryModal";
 import { Badge } from "@/components/ui/badge";
@@ -343,6 +344,9 @@ export function AcademyHome() {
             </div>
           </div>
         </section>
+
+        {/* Section 2B: CyberBodha Academy Directory (SOC Academy & Ethical Academy) */}
+        <AcademyDirectorySection />
 
         {/* Section 3: Learning Pathways */}
         <section className="px-4 py-16 sm:px-6 lg:px-8 border-b border-border" id="programs">

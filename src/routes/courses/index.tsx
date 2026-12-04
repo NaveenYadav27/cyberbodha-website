@@ -15,7 +15,8 @@ import { CourseCard } from "@/components/cyberbodha/CourseCard";
 import { CourseEnquiryModal } from "@/components/cyberbodha/CourseEnquiryModal";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
-import { COURSES, COURSE_CATEGORIES, type CourseCategory, type CourseLevel } from "@/data/courses";
+import { COURSES, COURSE_CATEGORIES, type CourseLevel } from "@/data/courses";
+import { getCourseAcademyBinding, type EcosystemAcademyId } from "@/lib/ecosystem";
 import { absoluteUrl } from "@/lib/site";
 
 export const Route = createFileRoute("/courses/")({
@@ -53,6 +54,7 @@ const LEVELS: CourseLevel[] = [
 
 function CourseCatalogPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const [selectedAcademy, setSelectedAcademy] = useState<"all" | EcosystemAcademyId>("all");
   const [selectedCategory, setSelectedCategory] = useState<string>("all");
   const [selectedLevel, setSelectedLevel] = useState<string>("all");
   const [sortBy, setSortBy] = useState<"featured" | "modules" | "title">("featured");
@@ -67,13 +69,18 @@ function CourseCatalogPage() {
         course.skills.some((s) => s.toLowerCase().includes(searchQuery.toLowerCase())) ||
         course.technologies.some((t) => t.toLowerCase().includes(searchQuery.toLowerCase()));
 
+      // Academy filter
+      const matchesAcademy =
+        selectedAcademy === "all" ||
+        getCourseAcademyBinding(course.slug).academy === selectedAcademy;
+
       // Category filter
       const matchesCategory = selectedCategory === "all" || course.category === selectedCategory;
 
       // Level filter
       const matchesLevel = selectedLevel === "all" || course.level === selectedLevel;
 
-      return matchesSearch && matchesCategory && matchesLevel;
+      return matchesSearch && matchesAcademy && matchesCategory && matchesLevel;
     }).sort((a, b) => {
       if (sortBy === "modules") return b.curriculum.length - a.curriculum.length;
       if (sortBy === "title") return a.title.localeCompare(b.title);
@@ -82,13 +89,17 @@ function CourseCatalogPage() {
       if (!a.featured && b.featured) return 1;
       return 0;
     });
-  }, [searchQuery, selectedCategory, selectedLevel, sortBy]);
+  }, [searchQuery, selectedAcademy, selectedCategory, selectedLevel, sortBy]);
 
   const hasActiveFilters =
-    searchQuery !== "" || selectedCategory !== "all" || selectedLevel !== "all";
+    searchQuery !== "" ||
+    selectedAcademy !== "all" ||
+    selectedCategory !== "all" ||
+    selectedLevel !== "all";
 
   const clearFilters = () => {
     setSearchQuery("");
+    setSelectedAcademy("all");
     setSelectedCategory("all");
     setSelectedLevel("all");
   };
@@ -181,6 +192,32 @@ function CourseCatalogPage() {
                   <option value="title">Sort: Course Title (A-Z)</option>
                 </select>
               </div>
+            </div>
+
+            {/* Academy pills */}
+            <div className="mt-5 flex flex-wrap items-center gap-2 pt-2">
+              <span className="text-xs text-muted-foreground mr-1">Filter academy:</span>
+              {(
+                [
+                  { id: "all", label: "All Academies" },
+                  { id: "socacademy", label: "SOC Academy" },
+                  { id: "ethicalacademy", label: "Ethical Academy" },
+                  { id: "cyberbodha", label: "CyberBodha Core" },
+                ] as const
+              ).map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedAcademy(item.id)}
+                  className={`rounded-full px-3 py-1 text-xs font-medium transition-colors ${
+                    selectedAcademy === item.id
+                      ? "bg-sky-500 text-slate-950 font-semibold"
+                      : "bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                  }`}
+                >
+                  {item.label}
+                </button>
+              ))}
             </div>
 
             {/* Category pills */}

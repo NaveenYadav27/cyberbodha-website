@@ -1,13 +1,20 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { PortalDashboard } from "@/components/cyberbodha/PortalDashboard";
+import { StudentLearningWorkspace } from "@/components/cyberbodha/StudentLearningWorkspace";
 
 export const Route = createFileRoute("/student")({
   head: () => ({
     meta: [
-      { title: "Student Dashboard | CyberBodha" },
-      { name: "description", content: "Track your cybersecurity learning, courses, labs, and certifications in your CyberBodha student workspace." },
-      { property: "og:title", content: "Student Dashboard | CyberBodha" },
-      { property: "og:description", content: "Your cybersecurity learning, in motion." },
+      { title: "My Learning | Student Dashboard | CyberBodha" },
+      {
+        name: "description",
+        content:
+          "Access your authorized CyberBodha courses across SOC Academy and Ethical Academy from your central student workspace.",
+      },
+      { property: "og:title", content: "My Learning | CyberBodha" },
+      {
+        property: "og:description",
+        content: "View your authorized courses and launch SOC Academy or Ethical Academy.",
+      },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -16,5 +23,5 @@ export const Route = createFileRoute("/student")({
 });
 
 function StudentDashboard() {
-  return <PortalDashboard role="student" />;
+  return <StudentLearningWorkspace />;
 }
