@@ -2,6 +2,7 @@ import "./lib/error-capture";
 
 import { consumeLastCapturedError } from "./lib/error-capture";
 import { renderErrorPage } from "./lib/error-page";
+import { handleEcosystemAuthRequest } from "./lib/auth-edge";
 
 type ServerEntry = {
   fetch: (request: Request, env: unknown, ctx: unknown) => Promise<Response> | Response;
@@ -55,6 +56,11 @@ export default {
         url.hostname = "cyberbodha.com";
         url.protocol = "https:";
         return Response.redirect(url.toString(), 301);
+      }
+
+      const authResponse = await handleEcosystemAuthRequest(request, env);
+      if (authResponse) {
+        return authResponse;
       }
 
       const handler = await getServerEntry();

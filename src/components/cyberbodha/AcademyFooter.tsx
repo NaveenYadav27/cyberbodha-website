@@ -1,6 +1,7 @@
 import { Link } from "@tanstack/react-router";
 import cyberbodhaLogo from "@/assets/cyberbodha-logo.png";
 import { Mail, MapPin } from "lucide-react";
+import { ECOSYSTEM_URLS } from "@/lib/ecosystem";
 
 export function AcademyFooter() {
   return (
@@ -161,9 +162,42 @@ export function AcademyFooter() {
           {/* Solutions & Portals */}
           <div>
             <h4 className="text-xs font-bold uppercase tracking-wider text-foreground mb-4">
-              Enterprise & Portals
+              Academies &amp; Portals
             </h4>
             <ul className="space-y-2.5 text-xs text-muted-foreground">
+              <li>
+                <a
+                  href={ECOSYSTEM_URLS.socAcademy}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary transition-colors"
+                >
+                  SOC Academy ↗
+                </a>
+              </li>
+              <li>
+                <a
+                  href={ECOSYSTEM_URLS.ethicalAcademy}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="hover:text-primary transition-colors"
+                >
+                  Ethical Academy ↗
+                </a>
+              </li>
+              <li>
+                <Link to="/student" className="hover:text-primary transition-colors">
+                  My Learning (Student Dashboard)
+                </Link>
+              </li>
+              <li>
+                <a
+                  href="/auth/login?returnTo=%2Fstudent"
+                  className="hover:text-primary transition-colors"
+                >
+                  Student Login
+                </a>
+              </li>
               <li>
                 <Link to="/cyber-range" className="hover:text-primary transition-colors">
                   Cyber Range Showcase
@@ -177,16 +211,6 @@ export function AcademyFooter() {
               <li>
                 <Link to="/university-programs" className="hover:text-primary transition-colors">
                   University Partnerships
-                </Link>
-              </li>
-              <li>
-                <Link to="/about" className="hover:text-primary transition-colors">
-                  About CyberBodha
-                </Link>
-              </li>
-              <li>
-                <Link to="/reviews" className="hover:text-primary transition-colors">
-                  Student Reviews
                 </Link>
               </li>
               <li>

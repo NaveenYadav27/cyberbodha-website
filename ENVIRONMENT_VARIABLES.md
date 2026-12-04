@@ -118,3 +118,20 @@ These are baked into the client bundle at build time. In GitHub Actions they are
 | `VITE_GA_MEASUREMENT_ID` | Optional | Loads GA4 with SPA pageview tracking |
 | `VITE_LEAD_ENDPOINT` | Optional | Overrides the built-in server function with an external form endpoint |
 | `VITE_FACEBOOK_DOMAIN_VERIFICATION` | Optional | Overrides the domain verification meta tag value |
+| `VITE_SOC_ACADEMY_URL` | Optional (Preview) | Overrides `https://socacademy.cyberbodha.com` for preview testing |
+| `VITE_ETHICAL_ACADEMY_URL` | Optional (Preview) | Overrides `https://ethicalacademy.cyberbodha.com` for preview testing |
+| `VITE_AUTH_ISSUER_URL` | Optional (Preview) | Overrides `https://auth.cyberbodha.com` for preview testing |
+
+---
+
+## 4. Shared Identity & Entitlement Service (OIDC + PKCE)
+
+These server-only Worker variables connect `cyberbodha.com` to `auth.cyberbodha.com`. Never prefix any secret below with `VITE_`. Do not modify production values without explicit approval — configure on a preview environment first.
+
+| Variable | Scope | Type | Purpose |
+| :--- | :--- | :--- | :--- |
+| `AUTH_ISSUER_URL` | Worker Runtime | Plain Var | OIDC issuer URL (e.g. `https://auth.cyberbodha.com` or preview Worker URL) |
+| `AUTH_CLIENT_ID` | Worker Runtime | Plain Var | Registered OIDC client ID (defaults to `cyberbodha-website`) |
+| `AUTH_CLIENT_SECRET` | Worker Secret | Critical | Confidential OIDC client secret matching `cyberbodha-auth` |
+| `AUTH_SESSION_SECRET` | Worker Secret | Critical | 32+ byte random secret used to AES-256-GCM seal host-only session cookies |
+
